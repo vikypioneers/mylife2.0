@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Vida · Dashboard</title>
+
+<style>
+:root{
+  --bg:#fffaf8;
+  --paper:#fff;
+  --pink:#efabc0;
+  --pink-dark:#a95f7c;
+  --pink-light:#fae1e9;
+  --rose:#d7839e;
+  --lav:#cbbbe9;
+  --blue:#c5dff0;
+  --green:#c9e1ca;
+  --yellow:#f4e0a5;
+  --peach:#f4cdb8;
+  --text:#453d43;
+  --muted:#91848c;
+  --line:#eadfe3;
+  --danger:#b85d75;
+  --shadow:0 10px 30px rgba(85,50,65,.08);
+  --radius:18px;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at 10% 10%,#fff 0,#fffaf8 32%),linear-gradient(135deg,#fffaf8,#fdf2f6);
+}
+
+button, input, textarea, select{ font:inherit; }
+button{ cursor:pointer; }
+textarea{ resize:vertical; }
+
+.app{ display:flex; min-height:100vh; }
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  width:245px;
+  min-width:245px;
+  height:100vh;
+  position:sticky;
+  top:0;
+  overflow:auto;
+  background:#fff;
+  padding:24px 16px;
+  box-shadow:5px 0 30px rgba(60,35,45,.07);
+  z-index:50;
+}
+
+.brand{ font-family:Georgia,serif; font-size:27px; color:#9d5874; margin:5px 8px; }
+.subtitle{ color:var(--muted); font-size:11px; line-height:1.5; margin:0 8px 22px; }
+
+.nav{ display:grid; gap:6px; }
+.nav button{
+  border:0;
+  background:transparent;
+  color:#665d63;
+  text-align:left;
+  padding:12px;
+  border-radius:12px;
+  transition:.2s;
+}
+.nav button:hover{ background:#fff0f5; color:#984d6a; transform:translateX(2px); }
+.nav button.active{ background:var(--pink-light); color:#984d6a; font-weight:600; }
+
+.year-box{
+  margin-top:25px;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fffafc;
+}
+.year-box label{ font-size:10px; color:var(--muted); }
+.year-box select{
+  width:100%;
+  margin-top:5px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px;
+  background:#fff;
+}
+
+/* ================= MAIN ================= */
+.main{ flex:1; min-width:0; padding:30px; }
+.view{ display:none; animation:fadeIn .25s ease; }
+.view.active{ display:block; }
+
+@keyframes fadeIn{
+  from{ opacity:0; transform:translateY(5px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+.hero{ display:flex; justify-content:space-between; align-items:flex-end; gap:25px; margin-bottom:25px; }
+.eyebrow{ text-transform:uppercase; letter-spacing:.14em; font-size:10px; font-weight:bold; color:#b66a84; }
+.title{ font-family:Georgia,serif; font-size:clamp(32px,5vw,52px); margin:6px 0; line-height:1; }
+.intro{ color:var(--muted); max-width:850px; line-height:1.6; }
+.actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ================= BUTTONS & CARDS ================= */
+.btn{ border:1px solid var(--line); background:#fff; color:#665c62; border-radius:11px; padding:10px 14px; transition:.2s; }
+.btn:hover{ transform:translateY(-1px); box-shadow:0 5px 15px rgba(70,40,50,.08); }
+.btn.primary{ background:var(--pink-dark); border-color:var(--pink-dark); color:#fff; }
+.btn.danger{ color:var(--danger); }
+
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow);
+}
+.card h2, .card h3{ font-family:Georgia,serif; font-weight:500; margin:0 0 12px; }
+
+.grid{ display:grid; gap:16px; }
+.g2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.g3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.g4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+
+.tiny{ font-size:11px; color:var(--muted); }
+.metric{ display:flex; justify-content:space-between; align-items:center; }
+.metric strong{ font-size:28px; }
+
+.input{
+  width:100%; border:1px solid var(--line); border-radius:11px; padding:10px;
+  background:#fff; color:var(--text); outline:none; transition:.2s;
+}
+.input:focus{ border-color:var(--pink); box-shadow:0 0 0 3px rgba(239,171,192,.15); }
+textarea.input{ min-height:130px; }
+
+.quote{
+  background:#fff5f8; border-left:4px solid var(--pink); padding:15px;
+  border-radius:10px; font:italic 18px/1.5 Georgia,serif;
+}
+.tag{ display:inline-block; padding:4px 9px; border-radius:99px; background:#f7e7ec; color:#995b74; font-size:10px; }
+
+/* ================= MONTH & PERIOD NAV ================= */
+.month-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:17px; }
+.month-tabs button{
+  border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 11px; color:#70646b;
+}
+.month-tabs button:hover{ border-color:var(--pink); }
+.month-tabs button.active{ background:var(--pink-dark); color:#fff; border-color:var(--pink-dark); }
+
+.period-nav{ display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:18px; }
+.period-nav strong{ min-width:190px; text-align:center; font-family:Georgia,serif; font-size:20px; }
+.round-btn{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:#fff; color:#765e69; }
+
+/* ================= BARS & CHARTS ================= */
+.barrow{ display:grid; grid-template-columns:170px 1fr 48px; gap:8px; align-items:center; margin:13px 0; font-size:12px; }
+.bar{ height:15px; background:#f1e9ec; border-radius:99px; overflow:hidden; }
+.bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#efabc0,#b96d90); transition:width .3s ease; }
+
+.chart{ width:100%; min-height:280px; }
+.chart svg{ width:100%; height:280px; overflow:visible; }
+.chart-grid{ stroke:#eee4e8; stroke-width:1; }
+.chart-line{ fill:none; stroke:#b96787; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.chart-area{ fill:url(#chartGradient); opacity:.35; }
+.chart-dot{ fill:#fff; stroke:#b96787; stroke-width:3; }
+.chart-label{ fill:#8e8088; font-size:10px; }
+
+/* ================= HABITS ================= */
+.table-wrap{ overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.habit-table{ border-collapse:collapse; min-width:950px; width:100%; font-size:11px; }
+.habit-table th, .habit-table td{ border-bottom:1px solid #f0e9eb; border-right:1px solid #f0e9eb; padding:5px; text-align:center; }
+.habit-table th{ background:#fff5f8; color:#776b72; }
+.habit-table th:first-child, .habit-table td:first-child{
+  position:sticky; left:0; background:#fff; text-align:left; min-width:180px; z-index:2;
+}
+.habit-cell{ width:29px; height:29px; border-radius:7px; border:1px solid #e6dade; background:#fff; color:#fff; }
+.habit-cell.done{ background:#d584a0; color:#fff; }
+.habit-summary{ color:#9b5972; font-weight:bold; }
+.habit-actions{ display:flex; gap:5px; align-items:center; }
+
+/* ================= GOALS ================= */
+.goal-header{ display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin-bottom:15px; }
+.monthly-goals{ display:grid; gap:8px; }
+.goal-item{ display:grid; grid-template-columns:30px 1fr 38px; align-items:center; gap:8px; padding:10px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.goal-check{ width:23px; height:23px; border-radius:7px; border:1px solid #d8c5cc; background:#fff; color:#fff; }
+.goal-check.done{ background:#b96d8b; border-color:#b96d8b; }
+.goal-text{ border:0; outline:0; background:transparent; width:100%; color:var(--text); }
+.goal-text.done{ text-decoration:line-through; color:#aaa; }
+.delete-goal{ border:0; background:transparent; color:#c9aab5; cursor:pointer; font-size:18px; }
+
+/* ================= WEEK ================= */
+.week-summary{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.week-goals{ display:grid; gap:10px; }
+.week-goal{ display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; padding:13px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.week-goal-title{ display:flex; align-items:center; gap:10px; width:100%; }
+.week-goal-title input{ border:0; outline:0; background:transparent; width:100%; color:var(--text); }
+.week-goal-title input.done{ text-decoration:line-through; color:#aaa; }
+.week-goal-check{
+  width:23px; height:23px; border-radius:7px; border:1px solid #d8c5cc; background:#fff; color:#fff; flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.week-goal-check.done{ background:#b96d8b; border-color:#b96d8b; }
+
+.week-calendar{ display:grid; grid-template-columns:repeat(7,minmax(125px,1fr)); gap:8px; overflow-x:auto; }
+.calendar-day{ min-height:220px; border:1px solid var(--line); border-radius:14px; background:#fff; padding:10px; }
+.calendar-day.today{ border:2px solid var(--pink); background:#fff8fa; }
+.day-title{ font-weight:700; font-size:12px; color:#8e536c; margin-bottom:9px; display:flex; justify-content:space-between; }
+.day-date{ font-size:10px; color:var(--muted); margin-bottom:8px; }
+.day-task{ display:flex; gap:6px; align-items:flex-start; padding:5px 0; border-bottom:1px solid #f3ecee; }
+.day-task input{ accent-color:var(--pink-dark); margin-top:3px; }
+.day-task span{ font-size:11px; line-height:1.3; flex:1; }
+.day-task.done span{ text-decoration:line-through; color:#aaa; }
+.del-day-task{ border:0; background:transparent; color:#c9aab5; cursor:pointer; font-size:14px; padding:0 3px; }
+.add-day-task{ margin-top:8px; width:100%; border:1px dashed #d9c4cc; border-radius:8px; background:#fffafc; padding:6px; font-size:10px; }
+
+/* ================= SKILLS ================= */
+.skill-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.skill{ border:1px solid var(--line); background:#fff; border-radius:14px; padding:15px; text-align:left; color:var(--text); transition:.2s; }
+.skill:hover{ transform:translateY(-2px); }
+.skill.current{ outline:2px solid var(--pink); background:#fff7fa; }
+.skill-cycle{ font-size:10px; color:var(--muted); margin-top:5px; }
+.dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:#d47e9b; margin-right:6px; }
+
+.skill-score-card{ display:grid; grid-template-columns:150px 1fr 45px; align-items:center; gap:10px; margin:12px 0; }
+.skill-month{ padding:15px; border:1px solid var(--line); border-radius:14px; background:#fff8fa; margin-bottom:12px; }
+
+.skill-month-selector{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 15px; }
+.skill-pill{
+  border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 10px; font-size:11px; color:#70646b;
+}
+.skill-pill.selected{ background:var(--pink-dark); color:#fff; border-color:var(--pink-dark); }
+
+/* ================= REVIEWS ================= */
+.review-toolbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; flex-wrap:wrap; }
+.review-tabs{ display:flex; flex-wrap:wrap; gap:8px; }
+.review-tabs button.active{ background:#a96784; color:#fff; }
+.review-pane{ display:none; }
+.review-pane.active{ display:block; }
+.review-sheet{
+  background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,245,248,.96));
+  border:1px solid var(--line); border-radius:25px; padding:clamp(20px,4vw,45px); box-shadow:0 15px 50px rgba(80,45,60,.08);
+}
+.review-sheet h2{ font:500 clamp(28px,4vw,45px) Georgia,serif; margin:7px 0 10px; }
+
+/* ================= HOME ANALYSIS ================= */
+.analysis-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.analysis-box{ padding:15px; background:#fff8fa; border:1px solid var(--line); border-radius:14px; }
+.analysis-box strong{ color:#995873; }
+.analysis-list{ margin:8px 0 0; padding-left:20px; }
+.analysis-list li{ margin:7px 0; line-height:1.5; }
+
+.days-activity-row{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:12px; text-align:center; }
+.dab-col{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 4px; }
+.dab-count{ font-size:11px; font-weight:bold; color:var(--pink-dark); margin-bottom:4px; }
+.dab-bar-bg{ height:50px; background:#f5eef1; border-radius:6px; display:flex; align-items:flex-end; overflow:hidden; margin:0 auto; width:16px; }
+.dab-bar-fill{ width:100%; background:var(--pink-dark); border-radius:6px 6px 0 0; transition:height .3s; }
+.dab-day{ font-size:10px; color:var(--muted); margin-top:6px; }
+
+/* ================= TOAST & FOOTER ================= */
+.toast{
+  position:fixed; right:20px; bottom:20px; background:#443a40; color:#fff;
+  padding:11px 15px; border-radius:12px; opacity:0; transform:translateY(10px); transition:.25s; z-index:1000;
+}
+.toast.show{ opacity:1; transform:translateY(0); }
+.footer{ text-align:center; color:#aaa; font-size:11px; padding:35px 0 10px; }
+
+/* ================= MOBILE NAV ================= */
+.mobile-nav{ display:none; }
+
+@media(max-width:1050px){
+  .sidebar{ width:80px; min-width:80px; }
+  .brand, .subtitle, .year-box{ display:none; }
+  .nav button{ text-align:center; font-size:0; }
+  .nav button::first-letter{ font-size:20px; }
+  .g4, .g3{ grid-template-columns:repeat(2,1fr); }
+  .skill-grid{ grid-template-columns:repeat(2,1fr); }
+  .week-summary{ grid-template-columns:1fr; }
+}
+
+@media(max-width:700px){
+  .sidebar{ display:none; }
+  .main{ padding:15px; padding-bottom:80px; }
+  .hero{ display:block; }
+  .actions{ margin-top:15px; }
+  .g2, .g3, .g4{ grid-template-columns:1fr; }
+  .skill-grid{ grid-template-columns:1fr; }
+  .analysis-grid{ grid-template-columns:1fr; }
+  .barrow{ grid-template-columns:110px 1fr 40px; }
+  .period-nav strong{ min-width:130px; }
+
+  .mobile-nav{
+    position:fixed; display:grid; grid-template-columns:repeat(5,1fr); bottom:0; left:0; right:0;
+    height:64px; background:rgba(255,255,255,.96); border-top:1px solid var(--line); z-index:900; backdrop-filter:blur(12px);
+  }
+  .mobile-nav button{ border:0; background:transparent; font-size:9px; color:#776b72; }
+  .mobile-nav button.active{ color:var(--pink-dark); font-weight:bold; }
+
+  .mobile-year-bar{
+    display:flex; justify-content:space-between; align-items:center; background:#fff; border-bottom:1px solid var(--line);
+    padding:10px 15px; margin:-15px -15px 15px -15px;
+  }
+}
+.mobile-year-bar{ display:none; }
+@media(max-width:700px){
+  .mobile-year-bar{ display:flex; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">Mi Vida ✿</div>
+  <div class="subtitle">Mi pequeño centro de control para una vida grande.</div>
+  <nav class="nav">
+    <button data-view="home" class="active">🏠 &nbsp; Home anual</button>
+    <button data-view="mes">🌙 &nbsp; Mi mes</button>
+    <button data-view="habitos">✓ &nbsp; Hábitos</button>
+    <button data-view="semanal">☷ &nbsp; Semana</button>
+    <button data-view="habilidades">✦ &nbsp; Habilidades</button>
+    <button data-view="revisiones">↻ &nbsp; Revisiones</button>
+    <button data-view="datos">⇅ &nbsp; Datos</button>
+  </nav>
+  <div class="year-box">
+    <label>AÑO</label>
+    <select id="yearSelect">
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
+      <option value="2028">2028</option>
+      <option value="2029">2029</option>
+      <option value="2030">2030</option>
+      <option value="2031">2031</option>
+    </select>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- Mobile Year Bar Header -->
+  <div class="mobile-year-bar">
+    <span style="font-family:Georgia,serif; color:#9d5874; font-weight:bold;">Mi Vida ✿</span>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <label style="font-size:10px; color:var(--muted)">AÑO:</label>
+      <select id="mobileYearSelect" style="border:1px solid var(--line); border-radius:8px; padding:4px 8px; background:#fff;">
+        <option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+        <option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option>
+      </select>
+    </div>
+  </div>
+
+<!-- 1. HOME -->
+<section id="home" class="view active">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">HOME · ANÁLISIS ANUAL</div>
+      <h1 class="title">Mi año, visto desde arriba.</h1>
+      <p class="intro">Aquí no solo se muestran números: se buscan patrones entre tus hábitos, metas, bienestar y evolución.</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="homeMonthBtn">Entrar al mes →</button>
+      <button class="btn" id="homeGoWeekBtn">Ver semana →</button>
+      <button class="btn" id="homeExportBtn">Exportar respaldo</button>
+    </div>
+  </div>
+
+  <div class="grid g4" id="homeMetrics"></div>
+
+  <!-- Análisis de mi semana en el Home -->
+  <div class="card" style="margin-top:16px;">
+    <h2>Análisis de mi semana</h2>
+    <p class="tiny" id="homeWeekSubtitle">Resumen de tu semana actual</p>
+    <div class="grid g4" id="homeWeekAnalyticsCards" style="margin-top:12px;"></div>
+    <div style="margin-top:14px;">
+      <div class="tiny" style="font-weight:600; margin-bottom:6px;">Actividad por día (Completadas / Totales)</div>
+      <div class="days-activity-row" id="homeWeekDayBars"></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>Evolución de mi año</h2>
+      <p class="tiny">Promedio de energía + estado emocional + bienestar por mes.</p>
+      <div class="chart" id="annualLineChart"></div>
+    </div>
+    <div class="card">
+      <h2>Constancia de hábitos</h2>
+      <p class="tiny">Porcentaje de cumplimiento registrado en cada mes.</p>
+      <div class="chart" id="habitLineChart"></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>Tu año en una mirada</h2>
+      <div id="annualBars"></div>
+    </div>
+    <div class="card">
+      <h2>Patrones y reflexiones</h2>
+      <div class="analysis-grid" id="homePatterns" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. MI MES -->
+<section id="mes" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">MI MES · ENFOQUE Y METAS</div>
+      <h1 class="title" id="monthHeroTitle">Mes</h1>
+      <p class="intro">Tu palabra guía, mantra, métricas vitales y metas mensuales.</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="goHabitsBtn">Ver hábitos del mes →</button>
+    </div>
+  </div>
+
+  <div class="month-tabs" id="monthTabs"></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Dirección mensual</h2>
+      <div style="margin-bottom:12px;">
+        <label class="tiny">MANTRA</label>
+        <input type="text" class="input" id="monthMantra" placeholder="Ej. Soy paz, fuerza y gratitud">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="tiny">PALABRA CLAVE</label>
+        <input type="text" class="input" id="monthWord" placeholder="Ej. Disciplina">
+      </div>
+      <div class="quote" id="monthQuotePreview" style="margin-top:15px;">“...”</div>
+    </div>
+
+    <div class="card">
+      <h2>Métricas Vitales (1 al 10)</h2>
+      <div class="metric" style="margin:12px 0;">
+        <span>Energía</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="range" min="1" max="10" id="metricEnergia" value="5">
+          <strong id="valEnergia" style="font-size:18px">5</strong>
+        </div>
+      </div>
+      <div class="metric" style="margin:12px 0;">
+        <span>Emoción</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="range" min="1" max="10" id="metricEmocion" value="5">
+          <strong id="valEmocion" style="font-size:18px">5</strong>
+        </div>
+      </div>
+      <div class="metric" style="margin:12px 0;">
+        <span>Bienestar</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="range" min="1" max="10" id="metricBienestar" value="5">
+          <strong id="valBienestar" style="font-size:18px">5</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px;">
+    <div class="card">
+      <div class="goal-header">
+        <div>
+          <h2>Metas del mes</h2>
+          <div class="tiny" id="monthGoalsCounter">0 completadas</div>
+        </div>
+        <button class="btn primary" id="addMonthGoalBtn">+ Meta</button>
+      </div>
+      <div class="monthly-goals" id="monthlyGoalsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Notas y Recuerdos</h2>
+      <div style="margin-bottom:12px;">
+        <label class="tiny">COSAS PARA RECORDAR</label>
+        <textarea class="input" id="monthRemember" style="min-height:90px;" placeholder="Eventos, fechas, pendientes..."></textarea>
+      </div>
+      <div>
+        <label class="tiny">REFLEXIÓN DEL MES</label>
+        <textarea class="input" id="monthReflection" style="min-height:90px;" placeholder="¿Cómo te sentiste este mes?"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. HÁBITOS -->
+<section id="habitos" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">HÁBITOS · CONSTANCIA DIARIA</div>
+      <h1 class="title" id="habitHeroTitle">Hábitos</h1>
+      <p class="intro" id="habitStatsText">Registra tus hábitos día a día para consolidar tu constancia.</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="addHabitBtn">+ Nuevo hábito</button>
+    </div>
+  </div>
+
+  <div class="month-tabs" id="habitMonthTabs"></div>
+
+  <div class="card">
+    <div class="table-wrap" id="habitTableWrap"></div>
+  </div>
+</section>
+
+<!-- 4. SEMANA -->
+<section id="semanal" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">PLANIFICADOR SEMANAL</div>
+      <h1 class="title" id="weekRangeTitle">Semana</h1>
+      <p class="intro">Organiza tus metas semanales, tareas diarias y analiza tu rendimiento.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="todayWeekBtn">Semana Actual</button>
+    </div>
+  </div>
+
+  <div class="period-nav">
+    <button class="round-btn" id="prevWeekBtn">←</button>
+    <strong id="weekRangeHeaderLbl">Semana</strong>
+    <button class="round-btn" id="nextWeekBtn">→</button>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:16px;">
+    <div class="card">
+      <label class="tiny">NOMBRE / ETIQUETA DE SEMANA</label>
+      <input type="text" class="input" id="weekLabel" placeholder="Ej. Semana de enfoque" style="margin-top:5px;">
+    </div>
+    <div class="card">
+      <label class="tiny">ENFOQUE PRINCIPAL</label>
+      <input type="text" class="input" id="weekFocus" placeholder="Ej. Terminar tareas clave" style="margin-top:5px;">
+    </div>
+    <div class="card">
+      <label class="tiny">INTENCIÓN O ESTADO DE ÁNIMO</label>
+      <input type="text" class="input" id="weekIntent" placeholder="Ej. Tranquila y enfocada" style="margin-top:5px;">
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="goal-header">
+        <div>
+          <h2>Metas de esta semana</h2>
+          <div class="tiny" id="weekGoalsPctText">0% (0/0)</div>
+        </div>
+        <button class="btn primary" id="addWeekGoalBtn">+ Meta semanal</button>
+      </div>
+      <div style="background:#f1e9ec; height:8px; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+        <div id="weekGoalsProgressBar" style="width:0%; height:100%; background:var(--pink-dark); transition:width .3s;"></div>
+      </div>
+      <div class="week-goals" id="weekGoalsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Análisis de la semana</h2>
+      <div class="tiny" id="weekCalSummaryBadge" style="margin-bottom:10px; font-weight:600; color:var(--pink-dark);">0/0 tareas diarias completadas</div>
+      <div class="analysis-box" style="margin-bottom:10px;">
+        <strong id="weekInsightHeadline">Analizando rendimiento...</strong>
+      </div>
+      <div class="grid g2" id="weekViewAnalyticsCards" style="gap:10px;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <h2>Calendario Semanal & Tareas Diarias</h2>
+    <p class="tiny" style="margin-bottom:12px;">Marca tus tareas completadas cada día para alimentar las estadísticas.</p>
+    <div class="week-calendar" id="weekCalendarGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Revisión de la semana</h2>
+    <textarea class="input" id="weekReviewNote" placeholder="¿Qué aprendiste esta semana? ¿Qué ajustarás?" style="min-height:100px; margin-top:8px;"></textarea>
+  </div>
+</section>
+
+<!-- 5. HABILIDADES -->
+<section id="habilidades" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">CRECIMIENTO Y ÁREAS</div>
+      <h1 class="title">Mis Habilidades</h1>
+      <p class="intro">Elige libremente qué meses del año deseas dedicarle a cada área de desarrollo.</p>
+    </div>
+  </div>
+
+  <div class="skill-grid" id="skillsGrid" style="margin-bottom:18px;"></div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 id="skillDetailTitle" style="margin-bottom:4px;">Habilidad</h2>
+        <div class="tiny">Selecciona los meses en los que trabajarás esta área:</div>
+      </div>
+      <span class="tag" id="skillAvgBadge" style="font-size:13px; padding:6px 12px;">Promedio: 5.0/10</span>
+    </div>
+
+    <div class="skill-month-selector" id="skillMonthSelector"></div>
+
+    <div id="skillMonthsContainer"></div>
+
+    <div style="margin-top:15px;">
+      <label class="tiny">REFLEXIÓN GENERAL DE ESTA HABILIDAD</label>
+      <textarea class="input" id="skillGeneralNote" placeholder="Notas a largo plazo sobre esta habilidad..." style="min-height:80px; margin-top:5px;"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- 6. REVISIONES -->
+<section id="revisiones" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">REFLEXIÓN CONTINUA</div>
+      <h1 class="title">Revisiones</h1>
+      <p class="intro">Espacio privado para tus balances semanales, mensuales, trimestrales y anuales.</p>
+    </div>
+  </div>
+
+  <div class="review-toolbar">
+    <div class="review-tabs" id="reviewTabs">
+      <button class="btn active" data-rtab="weekly">Semanal</button>
+      <button class="btn" data-rtab="monthly">Mensual</button>
+      <button class="btn" data-rtab="quarterly">Trimestral</button>
+      <button class="btn" data-rtab="annual">Anual</button>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="tiny" id="reviewSaveStatus">✓ Guardado automáticamente</span>
+      <button class="btn primary" id="saveReviewNowBtn">Guardar ahora</button>
+    </div>
+  </div>
+
+  <div class="review-sheet">
+    <!-- Semanal -->
+    <div class="review-pane active" id="rev-weekly">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+        <h2 id="revWeeklyTitle">Revisión Semanal</h2>
+        <select id="revWeekSelect" class="input" style="width:auto; min-width:220px;"></select>
+      </div>
+      <textarea class="input" id="revWeeklyText" placeholder="¿Cómo sentiste esta semana? Logros, aprendizajes, ajustes..." style="min-height:220px;"></textarea>
+    </div>
+
+    <!-- Mensual -->
+    <div class="review-pane" id="rev-monthly">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+        <h2 id="revMonthlyTitle">Revisión Mensual</h2>
+        <select id="revMonthSelect" class="input" style="width:auto; min-width:180px;"></select>
+      </div>
+      <textarea class="input" id="revMonthlyText" placeholder="Balance general del mes..." style="min-height:220px;"></textarea>
+    </div>
+
+    <!-- Trimestral -->
+    <div class="review-pane" id="rev-quarterly">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+        <h2>Revisión Trimestral</h2>
+        <select id="revQuarterSelect" class="input" style="width:auto; min-width:180px;">
+          <option value="Q1">Trimestre 1 (Ene - Mar)</option>
+          <option value="Q2">Trimestre 2 (Abr - Jun)</option>
+          <option value="Q3">Trimestre 3 (Jul - Sep)</option>
+          <option value="Q4">Trimestre 4 (Oct - Dic)</option>
+        </select>
+      </div>
+      <textarea class="input" id="revQuarterlyText" placeholder="¿Qué grandes objetivos avanzaron en este trimestre?" style="min-height:220px;"></textarea>
+    </div>
+
+    <!-- Anual -->
+    <div class="review-pane" id="rev-annual">
+      <h2 id="revAnnualTitle">Balance Anual</h2>
+      <p class="tiny" style="margin-bottom:15px;">La gran panorámica de tu año.</p>
+      <textarea class="input" id="revAnnualText" placeholder="¿Cómo transformaste tu vida este año?" style="min-height:220px;"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- 7. DATOS -->
+<section id="datos" class="view">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">RESPALDO Y GESTIÓN</div>
+      <h1 class="title">Datos y Respaldo</h1>
+      <p class="intro">Exporta o importa respaldos en formato JSON para mantener tu información segura en todo momento.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Exportar Respaldo</h2>
+      <p class="tiny" style="margin-bottom:15px;">Descarga un archivo con toda tu información registrada para el año activo.</p>
+      <button class="btn primary" id="exportJsonBtn">Descargar JSON del año</button>
+    </div>
+    <div class="card">
+      <h2>Importar Respaldo</h2>
+      <p class="tiny" style="margin-bottom:15px;">Carga un archivo JSON previamente exportado para restaurar o actualizar tus datos.</p>
+      <input type="file" id="importJsonInput" accept=".json" class="input" style="margin-bottom:12px;">
+      <button class="btn" id="importJsonBtn">Cargar y aplicar JSON</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- Mobile Navigation Bar -->
+<div class="mobile-nav">
+  <button data-view="home" class="active">🏠<br>Home</button>
+  <button data-view="mes">🌙<br>Mes</button>
+  <button data-view="habitos">✓<br>Hábitos</button>
+  <button data-view="semanal">☷<br>Semana</button>
+  <button data-view="revisiones">↻<br>Revisiones</button>
+</div>
+
+<div class="toast" id="toast">Guardado ✓</div>
+
+<script>
+/* =====================================================
+   TU JSON DE 2026 INTEGRAMENTE PRECARGADO (SEED)
+===================================================== */
+const SEED_2026 = {
+  "year": 2026,
+  "months": {
+    "0": {
+      "mantra": "Comenzó el año con toda la actitud del mundo",
+      "word": "ligereza",
+      "goals": [
+        {"text": "Vender un libro", "done": false},
+        {"text": "Vender un curso", "done": false},
+        {"text": "Escribir un libro nuevo relanzamiento durante y después", "done": true},
+        {"text": "Sacar derechos de autor del libro", "done": false},
+        {"text": "Nueva habilidad", "done": true},
+        {"text": "Cofundador y whitelist de Ai pioneers", "done": false},
+        {"text": "Primer trabajo como freelancer", "done": false}
+      ],
+      "remember": "",
+      "reflection": "Necesito paciencia",
+      "metrics": {"energia": 7, "emocion": 5, "bienestar": 6},
+      "habits": ["Ejercicio diario ", "Journal nocturno", "Tocar instrumento", "Pausas activas", "Escribir un capítulo diario", ""],
+      "checks": {}
+    },
+    "1": {
+      "mantra": "Y las dificultades preparan a las personas",
+      "word": "disciplina",
+      "goals": [
+        {"text": "Vender libro", "done": false},
+        {"text": "Vender curso ofrece el bonos y muestra", "done": false},
+        {"text": "Terminar libro", "done": true},
+        {"text": "Publicar cuadernos físicos", "done": true},
+        {"text": "Ir y pagar derechos de autor y luego digital", "done": false},
+        {"text": "Terminar finanzas con buena mentalidad", "done": true},
+        {"text": "Terminar de hacer análisis cliente e iniciar MVP", "done": true},
+        {"text": "Hacer excel plantilla hábitos y negocio", "done": true}
+      ],
+      "remember": "",
+      "reflection": "Pasó rápido el mes...",
+      "metrics": {"energia": 5, "emocion": 6, "bienestar": 5},
+      "habits": ["Ejercicio", "Journal ", "Agua", "Icfes Completo", "Pomodoro", "Escuchar audiolibros", "mascarilla una por semana"],
+      "checks": {}
+    },
+    "2": {
+      "mantra": "Soy Paz fuerza y gratitud",
+      "word": "curiosidad",
+      "goals": [
+        {"text": "Vender un libro", "done": false},
+        {"text": "Tener un trabajito en freelancer ", "done": false},
+        {"text": "Derechos de autor", "done": false},
+        {"text": "Hacer otro curso", "done": true},
+        {"text": "MVP en Ai pioneers ", "done": false},
+        {"text": "Aprender inteligencia emocional", "done": true},
+        {"text": "Vender un curso", "done": false},
+        {"text": "Practica Studypool", "done": true},
+        {"text": " simulacro x finde", "done": true},
+        {"text": "Arreglar cuadernos físicos e iniciar con tarjetas", "done": true}
+      ],
+      "remember": "",
+      "reflection": "Un buen mes motivador y disciplinario",
+      "metrics": {"energia": 8, "emocion": 6, "bienestar": 5},
+      "habits": ["Mascarilla x semana", "Ejercicio", "Journal ", "Agua", "Icfes", "Pomodoro", "audiolibros + ajedrez", "subir un episodio de podcast"],
+      "checks": {}
+    },
+    "3": {
+      "mantra": "Soy capaz soy fuerte soy suficiente",
+      "word": "audacia",
+      "goals": [
+        {"text": "Mejorar un producto", "done": true},
+        {"text": "Construir MVP", "done": false},
+        {"text": "Terminar de aprender inteligencia emocional", "done": true},
+        {"text": "Terminar de hacer curso", "done": false},
+        {"text": " simulacro x fin", "done": true},
+        {"text": "Trabajo freelancer ", "done": true},
+        {"text": "Cuadernos listos ", "done": true},
+        {"text": "Vender algo ", "done": false}
+      ],
+      "remember": "Cumpleaños de mi hermana",
+      "reflection": "Este mes pasó rápido pero se hizo bastante orgullosa de algunas cosas",
+      "metrics": {"energia": 8, "emocion": 8, "bienestar": 8},
+      "habits": ["Ejercicio ", "Journal", "Agua ", "Icfes ", "Pomodoro ", "Audiolibros ", " Ajedrez ♟️", "hacer podcast", "planificación diaria"],
+      "checks": {}
+    },
+    "4": {
+      "mantra": "Hago lo que puedo constancia y confío en mi proceso",
+      "word": "foco",
+      "goals": [
+        {"text": "Terminar sí o sí curso nuevo", "done": true},
+        {"text": "Avanzar in pioneers", "done": true},
+        {"text": "Tutorías retomar apuntes ", "done": false},
+        {"text": "Simulacro fines de semana", "done": true},
+        {"text": "Tarjetas solucionadas", "done": false},
+        {"text": "Vender mejor", "done": true},
+        {"text": "Terminar de mejorar el producto", "done": true},
+        {"text": "Comprar ai glsses", "done": true},
+        {"text": "Aumentar visitas y seguidores", "done": false}
+      ],
+      "remember": "",
+      "reflection": "Pues se sintió bien...",
+      "metrics": {"energia": 8, "emocion": 6, "bienestar": 6},
+      "habits": ["Journal", "Agua", "Icfes rutina ", "Audiolibros y ajedrez", "Hacer podcast", "Planificación diaria", "ejercicio", "skincare morning"],
+      "checks": {}
+    },
+    "5": {
+      "mantra": "Lo que cultivo hoy, fortalece a su tiempo",
+      "word": "disciplina",
+      "goals": [
+        {"text": "Ofrecer curso nuevo", "done": true},
+        {"text": "Mostrar a 100 personas mvp", "done": false},
+        {"text": "Simulacro fines de semana", "done": true},
+        {"text": "Mejorar estrategias de ventas ", "done": true},
+        {"text": "Mejorar estrategias de seguidores", "done": true},
+        {"text": "Glow up", "done": true},
+        {"text": "Mejorar en desarrollo profesional", "done": true},
+        {"text": "Freelancer portafolio", "done": true},
+        {"text": "Apuntes", "done": true}
+      ],
+      "remember": "",
+      "reflection": "Este mes se me pasó muy rápido pero lo disfruté...",
+      "metrics": {"energia": 7, "emocion": 10, "bienestar": 8},
+      "habits": ["Journal", "Agua", "Icfes rutina ", "Ajedrez audiolibro + D.P", "Podcast ", "Tres metas diarias x mañana", "ejercicio"],
+      "checks": {}
+    },
+    "6": {
+      "mantra": "Hoy hago lo que me sirva para mí yo del futuro",
+      "word": "paciencia",
+      "goals": [
+        {"text": "Presentar plan ifex a la perfección", "done": true},
+        {"text": "Seguir plan producto hasta calendario", "done": true},
+        {"text": "Probar nuevas estrategias de venta", "done": false},
+        {"text": "Mejorar y aprender estrategias de seguidores", "done": false},
+        {"text": "Tomar un litro de agua diario con la aplicación", "done": true},
+        {"text": "Hacer mascarillas y ejercicio", "done": true},
+        {"text": "habilidades sociales hacer video y", "done": true},
+        {"text": "Terminar libro de la biblioteca", "done": false},
+        {"text": "Aprender y aplicar mentalidad ceo", "done": false},
+        {"text": "Hacer programas y eventos", "done": true},
+        {"text": "Aprender a aplicar lo aprendido en finanzas", "done": false},
+        {"text": "Hacer un tutoria", "done": false},
+        {"text": "3 llenar portafolio en freelancer nuevo", "done": true},
+        {"text": "Publicar cinco puntos en vez de estar activos", "done": true},
+        {"text": "Encontrar solución para 🦓", "done": true}
+      ],
+      "remember": "",
+      "reflection": "Este mes fue grande mi cumpleaños...",
+      "metrics": {"energia": 9, "emocion": 8, "bienestar": 7},
+      "habits": ["Journal", "Agua", "Audiolibro ajedrez", "Tres metas diarias", "Ejercicio", "Icfes rutina ", "skincare morning"],
+      "checks": {}
+    },
+    "7": {
+      "mantra": "El hijo avanzar con calma actuar con intención y confiar en mi capacidad para crecer cada día",
+      "word": "Paciencia ",
+      "goals": [
+        {"text": "Terminar de actualizar producto", "done": true},
+        {"text": "Plan diario Pioneer", "done": false},
+        {"text": "Mentor estrategias para vender", "done": false},
+        {"text": "Estrategias para seguidores", "done": true},
+        {"text": "Un litro de agua por día", "done": true},
+        {"text": "Hacer mascarillas", "done": false},
+        {"text": "Habilidades sociales cursos y plan", "done": true},
+        {"text": "Publicar apuntes en redes una vez por semana", "done": false},
+        {"text": "Llenar portafolio freelancer ", "done": true},
+        {"text": "Hacer programas eventos", "done": true},
+        {"text": "Aprender mentalidad de CEO", "done": false},
+        {"text": "Leerme un libro de la biblioteca", "done": true},
+        {"text": "Actualizar página generador de plan", "done": true},
+        {"text": "Mercadería posillos  cachuchas...", "done": true}
+      ],
+      "remember": "",
+      "reflection": "Fue un mes de lucha constante...",
+      "metrics": {"energia": 8, "emocion": 7, "bienestar": 7},
+      "habits": ["Journal", "Agua ", "Audiolibro ajedrez", "Tres objetivos diarios", "Ejercicio", "Skincare morning", "but"],
+      "checks": {}
+    },
+    "8": {
+      "mantra": "Suelto lo que me pasa ahora solo que llegue y confío en mi camino",
+      "word": "Confianza ",
+      "goals": [
+        {"text": "Desarrollar habilidad siguiente", "done": true},
+        {"text": "Plan pioners", "done": false},
+        {"text": "Mentor", "done": true},
+        {"text": "Estrategias seguidores", "done": true},
+        {"text": "Un litro de agua", "done": true},
+        {"text": "Publicar nuevo producto", "done": true},
+        {"text": "Publicar apuntes", "done": false},
+        {"text": "Freelancer fiverr", "done": false},
+        {"text": " terminar libro biblioteca", "done": true},
+        {"text": "Expandir libros en otras plataformas", "done": true},
+        {"text": "Investigar becas y procesos", "done": true},
+        {"text": "Cuatro videos de YouTube", "done": false},
+        {"text": "Innovaciones para página empezar diagnósticos", "done": true},
+        {"text": "Vender en notion plantillas", "done": false},
+        {"text": "Comenzar calendario físico en lulu", "done": true},
+        {"text": "Programas eventos", "done": true},
+        {"text": "En hotmart estrategia y plan definitivo", "done": false}
+      ],
+      "remember": "En apuntes empezar con Pinterest...",
+      "reflection": "De 10 días sin que resultados llegaron...",
+      "metrics": {"energia": 7, "emocion": 6, "bienestar": 6},
+      "habits": ["Leer por la noche", "Agua", "Audiolibro ajedrez", "Ejercicio", "Dos frutas diarias ", "Pausa activa", "skincare morning", "but"],
+      "checks": {}
+    },
+    "9": {
+      "mantra": "Estoy en paz con quién soy y con el camino que estoy recorriendo",
+      "word": "Equilibrio ",
+      "goals": [
+        {"text": "Aplicar técnicas de gestión de tiempo", "done": true},
+        {"text": "Plan pioners", "done": false},
+        {"text": "Terminar aperitivos y seguir plan", "done": true},
+        {"text": "Subir destacados y seguir", "done": true},
+        {"text": "Mascarilla de cara labios rodillas", "done": false},
+        {"text": "Publicar apuntes en redes y en Pinterest", "done": false},
+        {"text": "Publicar cuatro propuestas freela", "done": false},
+        {"text": "Expandir libros en otras plataformas", "done": true},
+        {"text": "Investigar becas y procesos inscribirse al menos una", "done": true},
+        {"text": "Dos videos de YouTube subir", "done": true},
+        {"text": "Más miembros en la web gracias a diagnósticos", "done": true},
+        {"text": "Subir las dos plantillas en notion", "done": false},
+        {"text": "Web como temu ", "done": false},
+        {"text": "hotmart plan definitivo para acción", "done": true},
+        {"text": "Traquear mi vida hacer html", "done": true},
+        {"text": "Tener calendarios en físico Lulú", "done": true},
+        {"text": "Hacer un programa", "done": true}
+      ],
+      "remember": "En el objetivo web como temu...",
+      "reflection": "Lo que necesito el próximo mes...",
+      "metrics": {"energia": 10, "emocion": 10, "bienestar": 5},
+      "habits": ["Pausa activa", "Beber botella completa", "Ejercicio", "Skincare morning", "But", "Dos frutas al día", "hacer estiramientos morning", "ducha fría"],
+      "checks": {}
+    },
+    "10": {
+      "mantra": "Confío en el proceso en mi camino y recibo con gratitud todo lo bueno que la vida tiene para mí",
+      "word": "movimiento",
+      "goals": [
+        {"text": "Aplicar técnicas para salud y bienestar ", "done": true},
+        {"text": "Plan pioners semana de recuperación", "done": false},
+        {"text": " mascarillas de cara rodillas labios", "done": true},
+        {"text": "Despausar apuntes", "done": true},
+        {"text": "Para plan redes subir 500 seguidores", "done": true},
+        {"text": "Plan mentor terminar de subir aperitivos y seguir", "done": true},
+        {"text": "Temu subir en otras plataformas libros", "done": true},
+        {"text": "Inscribirse a becas descuentos universidades terminar tabla de excel", "done": true},
+        {"text": "2 videos de YouTube", "done": true},
+        {"text": "Diagnósticos siguiente área y anunciar", "done": true},
+        {"text": "Subir plantillas notion", "done": true},
+        {"text": "Modificar la web como temu con respecto a la tienda", "done": true},
+        {"text": "Ht aplicar horario ", "done": true},
+        {"text": "Lulu ", "done": true},
+        {"text": "Programas ", "done": false},
+        {"text": "Aprenderse al menos una frase o conversación por cada idioma", "done": true},
+        {"text": "Sanar brain con CEO videos ", "done": false},
+        {"text": "Marketplace (buscar plataformas y subir ) plan ", "done": true}
+      ],
+      "remember": "Quiero recordar que lo que estás haciendo está bien...",
+      "reflection": "Me dolió lo que dicen los papás 😭 pero ya lo supere",
+      "metrics": {"energia": 7, "emocion": 7, "bienestar": 8},
+      "habits": ["Pausa activa ", "Beber agua ", "Ejercicio ", "Skincare morning ", "But", "Dos frutas al día ", "estiramientos morning", "corrector de postura"],
+      "checks": {}
+    },
+    "11": {
+      "mantra": "Que tú miedo no haga más ruido que tus sueños",
+      "word": "expansión",
+      "goals": [
+        {"text": "En salud y bienestar quiero ver los buenos hábitos y glow up", "done": false},
+        {"text": "Voler paso a paso con Ai pioneers ", "done": false},
+        {"text": "Mascarillas en rodillas labios caras codos blanqueamiento", "done": false},
+        {"text": "En apuntes crear la comunidad y el producto", "done": false},
+        {"text": "Un aumento de 10 seguidores en tik Tok y YouTube", "done": false},
+        {"text": "En plan mentor y venta diaria y quiero que una acción concreta que pueda automatizar mis ingresos aprender la clave", "done": false},
+        {"text": "2 videos de YouTube publicar ", "done": false},
+        {"text": "Seguir publicando diagnósticos anunciar y ver que vienen más miembros en la página web", "done": false},
+        {"text": "Las plantillas en notion ya esten ", "done": false},
+        {"text": "En temu web publicar el sistema de puntos y hasta ahí quedó terminado", "done": false},
+        {"text": "Ht horario y hacemos revisión para ver si hace ventas", "done": false},
+        {"text": "Marketplace terminar de subir todos los productos y terminar las demás plataformas", "done": false},
+        {"text": "Tener aprendidas tres frases de cada idioma", "done": false},
+        {"text": "Programas", "done": false},
+        {"text": "Sanar brain con videos CEO tener apuntes", "done": false},
+        {"text": "/U/ Hacer el proceso de nuevo curso prelanzamiento post lanzamiento y durante", "done": false}
+      ],
+      "remember": "Quiero recordar que lo que digan los demás no define mi valor...",
+      "reflection": "",
+      "metrics": {"energia": 9, "emocion": 1, "bienestar": 1},
+      "habits": ["Pausa activa", "Beber agua", "Ejercicio", "skin morning", "But", "Dos frutas al día", "estiramientos morning", "corrector de postura"],
+      "checks": {}
+    }
+  },
+  "weeks": {
+    "2026-12-07": {
+      "label": "Semana de creatividad ",
+      "focus": "Terminar temu web y marketplace para iniciar U/",
+      "intent": "Felicidad",
+      "goals": [
+        {"text": "Recursos - encuesta satisfacción ", "done": false, "days": []},
+        {"text": "Video de YT- nuevo escena por escena (terminar en menos tiempo)", "done": false, "days": []},
+        {"text": "Plan w", "done": false, "days": []},
+        {"text": "Seguir plan redes ", "done": false, "days": []},
+        {"text": "Blog rankings e-mail ", "done": false, "days": []},
+        {"text": "AI- carpeta y seguir plan doc ", "done": false, "days": []},
+        {"text": "Ht- con revisión los sábados ", "done": false, "days": []},
+        {"text": "Videos ceo mindset - apuntes (hábito)", "done": false, "days": []},
+        {"text": "Mentor ", "done": false, "days": []},
+        {"text": "Diagnósticos pag x2 anunciar ", "done": false, "days": []},
+        {"text": "Web temu (terminar)", "done": false, "days": []},
+        {"text": "Repasar frases 🇺🇸🇮🇹🇫🇷🇧🇷", "done": false, "days": []},
+        {"text": "Mask rodillas codo cara labios y blanquiamento", "done": false, "days": []},
+        {"text": "Arreglar este dashboard con gemini", "done": false, "days": []},
+        {"text": "Apuntes plan ", "done": false, "days": []},
+        {"text": "Marketplace - 6to y 7o", "done": false, "days": []},
+        {"text": "Apps de tablet para idioma 🇺🇸 en la tarde lunes jueves domingos ", "done": false, "days": []},
+        {"text": "En habilidades apps de tablet también", "done": false, "days": []},
+        {"text": "Seguir plan de glow up (entra en game goals)", "done": false, "days": []},
+        {"text": "En contenido volver horario", "done": false, "days": []}
+      ],
+      "days": {
+        "0": [{"text": "recursos preguntar", "done": true}, {"text": "w", "done": true}, {"text": "AI", "done": false}, {"text": "diagnósticos", "done": true}, {"text": "arreglar este dashboard", "done": false}, {"text": "marketplace", "done": true}, {"text": "🇺🇸", "done": false}],
+        "1": [{"text": "recursos definir", "done": false}, {"text": "redes", "done": false}, {"text": "mentor", "done": false}, {"text": "web temu", "done": false}, {"text": "apuntes", "done": false}, {"text": "marketplace", "done": false}, {"text": "🇮🇹", "done": false}],
+        "2": [{"text": "recursos 1", "done": false}, {"text": "w", "done": false}, {"text": "AI", "done": false}, {"text": "ht", "done": false}, {"text": "diagnósticos", "done": false}, {"text": "marketplace", "done": false}, {"text": "🇧🇷", "done": false}],
+        "3": [{"text": "recursos 2", "done": false}, {"text": "redes", "done": false}, {"text": "mentor", "done": false}, {"text": "web temu", "done": false}, {"text": "apuntes", "done": false}, {"text": "marketplace", "done": false}, {"text": "🇮🇹", "done": false}],
+        "4": [{"text": "recursos 3", "done": false}, {"text": "w", "done": false}, {"text": "AI", "done": false}, {"text": "diagnósticos", "done": false}, {"text": "apuntes", "done": false}, {"text": "marketplace", "done": false}, {"text": "🇫🇷", "done": false}],
+        "5": [{"text": "recursos 4", "done": false}, {"text": "redes", "done": false}, {"text": "ht", "done": false}, {"text": "mentor", "done": false}, {"text": "web temu", "done": false}, {"text": "mask 1", "done": false}, {"text": "🇮🇹", "done": false}],
+        "6": [{"text": "w", "done": false}, {"text": "blog rankings e-mail", "done": false}, {"text": "AI", "done": false}, {"text": "ht", "done": false}, {"text": "diagnósticos 🗣️", "done": false}, {"text": "mask 2", "done": false}, {"text": "🇺🇸", "done": false}]
+      },
+      "review": ""
+    }
+  },
+  "skills": [
+    {
+      "name": "Comunicación & Oratoria",
+      "selectedMonths": [0, 1],
+      "monthData": { "0": {"score": 5, "reflection": ""}, "1": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    },
+    {
+      "name": "Negocios & Mentalidad CEO",
+      "selectedMonths": [2, 3],
+      "monthData": { "2": {"score": 5, "reflection": ""}, "3": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    },
+    {
+      "name": "Idiomas (EN / IT / FR / PT)",
+      "selectedMonths": [4, 5],
+      "monthData": { "4": {"score": 5, "reflection": ""}, "5": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    },
+    {
+      "name": "Creación Digital & Diseño",
+      "selectedMonths": [6, 7],
+      "monthData": { "6": {"score": 7, "reflection": ""}, "7": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    },
+    {
+      "name": "Finanzas & Ventas",
+      "selectedMonths": [8, 9],
+      "monthData": { "8": {"score": 5, "reflection": ""}, "9": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    },
+    {
+      "name": "Enfoque, Ajedrez & Hábitos",
+      "selectedMonths": [10, 11],
+      "monthData": { "10": {"score": 5, "reflection": ""}, "11": {"score": 5, "reflection": ""} },
+      "reflection": ""
+    }
+  ],
+  "reviews": {
+    "monthly": {
+      "9": "Quisiera que limpie así mi cerebro...",
+      "10": "Gb h g ht bg bg"
+    },
+    "weekly": {
+      "2026-10-12": "Ligerito...",
+      "2026-11-02": "Cómo me sentí bueno tuve muchas ocasiones...",
+      "2026-11-09": "Bueno esta semana mi energía estuvo muy bien...",
+      "2026-11-16": "Estuvo muy baja sinceramente...",
+      "2026-11-30": "Super bien ❤️‍🩹❤️‍🩹❤️‍🩹❤️‍🩹❤️‍🩹❤️‍🩹"
+    },
+    "quarterly": {},
+    "annual": ""
+  }
+};
+
+/* =====================================================
+   CONSTANTES Y ESTADO GLOBAL
+===================================================== */
+const MONTHS_FULL = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MONTHS_SHORT = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const DAYS_SHORT = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const DAYS_FULL = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+
+const DEFAULT_SKILL_AREAS = [
+  { name: "Comunicación & Oratoria", defaultMonths: [0, 1] },
+  { name: "Negocios & Mentalidad CEO", defaultMonths: [2, 3] },
+  { name: "Idiomas (EN / IT / FR / PT)", defaultMonths: [4, 5] },
+  { name: "Creación Digital & Diseño", defaultMonths: [6, 7] },
+  { name: "Finanzas & Ventas", defaultMonths: [8, 9] },
+  { name: "Enfoque, Ajedrez & Hábitos", defaultMonths: [10, 11] }
+];
+
+const YEARS_RANGE = [2026, 2027, 2028, 2029, 2030, 2031];
+const STORAGE_PREFIX = "mivida_dashboard_v3_";
+
+let currentYear = 2026;
+let currentMonth = 11;
+let currentWeekKey = "2026-12-07";
+let currentSkillIdx = 0;
+let currentReviewTab = "weekly";
+let state = {};
+
+/* =====================================================
+   UTILIDADES
+===================================================== */
+function getMondayISO(dateObj) {
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  return toISODate(d);
+}
+
+function toISODate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function parseISODate(iso) {
+  const [y, m, d] = (iso || "2026-12-07").split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function addDaysISO(iso, days) {
+  const d = parseISODate(iso);
+  d.setDate(d.getDate() + days);
+  return toISODate(d);
+}
+
+function formatWeekLabel(mondayIso) {
+  try {
+    const start = parseISODate(mondayIso);
+    const end = parseISODate(addDaysISO(mondayIso, 6));
+    return `${start.getDate()} ${MONTHS_SHORT[start.getMonth()]} - ${end.getDate()} ${MONTHS_SHORT[end.getMonth()]}`;
+  } catch(e) {
+    return mondayIso;
+  }
+}
+
+function showToast(msg = "Guardado ✓") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function createEmptyYearData(year) {
+  const months = {};
+  for (let i = 0; i < 12; i++) {
+    months[i] = { mantra: "", word: "", goals: [], remember: "", reflection: "", metrics: { energia: 5, emocion: 5, bienestar: 5 }, habits: [], checks: {} };
+  }
+  const skills = DEFAULT_SKILL_AREAS.map(area => ({
+    name: area.name,
+    selectedMonths: [...area.defaultMonths],
+    monthData: area.defaultMonths.reduce((acc, mIdx) => { acc[mIdx] = { score: 5, reflection: "" }; return acc; }, {}),
+    reflection: ""
+  }));
+  return { year, months, weeks: {}, skills, reviews: { monthly: {}, weekly: {}, quarterly: {}, annual: "" } };
+}
+
+function normalizeState(raw, year) {
+  const base = (year === 2026) ? JSON.parse(JSON.stringify(SEED_2026)) : createEmptyYearData(year);
+  if (!raw || typeof raw !== "object") return base;
+
+  base.year = year;
+  if (raw.months) {
+    for (let i = 0; i < 12; i++) {
+      if (raw.months[i]) {
+        base.months[i] = {
+          ...base.months[i],
+          ...raw.months[i],
+          metrics: { energia: 5, emocion: 5, bienestar: 5, ...(raw.months[i].metrics || {}) },
+          goals: Array.isArray(raw.months[i].goals) ? raw.months[i].goals : [],
+          habits: Array.isArray(raw.months[i].habits) ? raw.months[i].habits : [],
+          checks: raw.months[i].checks || {}
+        };
+      }
+    }
+  }
+
+  base.weeks = raw.weeks && typeof raw.weeks === "object" ? raw.weeks : base.weeks;
+
+  if (Array.isArray(raw.skills) && raw.skills.length > 0) {
+    base.skills = DEFAULT_SKILL_AREAS.map((area, idx) => {
+      const old = raw.skills[idx] || {};
+      const selMonths = Array.isArray(old.selectedMonths) ? old.selectedMonths : [...area.defaultMonths];
+      const monthData = old.monthData ? { ...old.monthData } : {};
+      selMonths.forEach(mIdx => {
+        if (!monthData[mIdx]) monthData[mIdx] = { score: 5, reflection: "" };
+      });
+      return {
+        name: old.name || area.name,
+        selectedMonths: selMonths,
+        monthData,
+        reflection: old.reflection || ""
+      };
+    });
+  }
+
+  if (raw.reviews && typeof raw.reviews === "object") {
+    base.reviews = {
+      monthly: raw.reviews.monthly || base.reviews.monthly || {},
+      weekly: raw.reviews.weekly || base.reviews.weekly || {},
+      quarterly: raw.reviews.quarterly || base.reviews.quarterly || {},
+      annual: typeof raw.reviews.annual === "string" ? raw.reviews.annual : (base.reviews.annual || "")
+    };
+  }
+
+  return base;
+}
+
+function loadYear(year) {
+  currentYear = Number(year);
+  const key = STORAGE_PREFIX + currentYear;
+  const saved = localStorage.getItem(key);
+
+  if (saved) {
+    try {
+      state = normalizeState(JSON.parse(saved), currentYear);
+    } catch (e) {
+      state = normalizeState(null, currentYear);
+    }
+  } else {
+    state = normalizeState(null, currentYear);
+    saveState(true);
+  }
+
+  const todayIso = toISODate(new Date());
+  if (todayIso.startsWith(String(currentYear))) {
+    currentWeekKey = getMondayISO(new Date());
+  } else {
+    const keys = Object.keys(state.weeks).sort();
+    currentWeekKey = keys.length ? keys[keys.length - 1] : getMondayISO(new Date(currentYear, 0, 5));
+  }
+
+  document.getElementById("yearSelect").value = String(currentYear);
+  document.getElementById("mobileYearSelect").value = String(currentYear);
+
+  renderAll();
+}
+
+function saveState(silent = false) {
+  localStorage.setItem(STORAGE_PREFIX + currentYear, JSON.stringify(state));
+  if (!silent) showToast("Guardado ✓");
+}
+
+/* =====================================================
+   SELECTORES DE AÑO Y NAVEGACIÓN
+===================================================== */
+function initYearSelectors() {
+  const selects = [document.getElementById("yearSelect"), document.getElementById("mobileYearSelect")];
+  selects.forEach(sel => {
+    sel.innerHTML = YEARS_RANGE.map(y => `<option value="${y}">${y}</option>`).join("");
+    sel.addEventListener("change", e => {
+      loadYear(Number(e.target.value));
+      showToast(`Año ${e.target.value} cargado`);
+    });
+  });
+}
+
+function switchView(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById(viewId);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav button, .mobile-nav button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === viewId);
+  });
+
+  if (viewId === "home") renderHome();
+  if (viewId === "mes") renderMonth();
+  if (viewId === "habitos") renderHabits();
+  if (viewId === "semanal") renderWeek();
+  if (viewId === "habilidades") renderSkills();
+  if (viewId === "revisiones") renderReviews();
+}
+
+document.querySelectorAll(".nav button, .mobile-nav button").forEach(btn => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+
+/* =====================================================
+   ANALÍTICA SEMANAL
+===================================================== */
+function ensureWeek(weekKey) {
+  if (!state.weeks[weekKey]) {
+    state.weeks[weekKey] = { label: "", focus: "", intent: "", goals: [], days: { "0": [], "1": [], "2": [], "3": [], "4": [], "5": [], "6": [] }, review: "" };
+  }
+  const w = state.weeks[weekKey];
+  if (!w.days) w.days = { "0": [], "1": [], "2": [], "3": [], "4": [], "5": [], "6": [] };
+  for (let i = 0; i < 7; i++) {
+    if (!Array.isArray(w.days[String(i)])) w.days[String(i)] = [];
+  }
+  if (!Array.isArray(w.goals)) w.goals = [];
+  return w;
+}
+
+function computeWeekAnalytics(weekKey) {
+  const w = ensureWeek(weekKey);
+  const counts = [];
+  let totalTasks = 0, completedTasks = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const tasks = w.days[String(i)] || [];
+    const doneCount = tasks.filter(t => t.done).length;
+    counts.push({ dayIdx: i, short: DAYS_SHORT[i], full: DAYS_FULL[i], done: doneCount, total: tasks.length });
+    totalTasks += tasks.length;
+    completedTasks += doneCount;
+  }
+
+  const pendingTasks = totalTasks - completedTasks;
+  const maxDone = Math.max(0, ...counts.map(c => c.done));
+  const minDone = Math.min(...counts.map(c => c.done));
+
+  const bestDays = counts.filter(c => c.done === maxDone && c.total > 0).map(c => c.short);
+  const lowDays = counts.filter(c => c.done === minDone).map(c => c.short);
+
+  let bestMsg = totalTasks === 0 ? "Aún no hay tareas registradas." : (bestDays.length ? `${bestDays.join(", ")} es tu día con más objetivos completados.` : "Sin actividad destacada.");
+  let lowMsg = totalTasks === 0 ? "Agrega tareas para analizar." : `${lowDays.join(", ")} tienen menos actividad.`;
+
+  return { counts, totalTasks, completedTasks, pendingTasks, maxDone, minDone, bestMsg, lowMsg };
+}
+
+function renderWeekAnalyticsCardsHTML(stats) {
+  return `
+    <div class="analysis-box">
+      <strong>Día(s) más productivo(s)</strong>
+      <div style="font-size:24px; font-weight:bold; color:var(--pink-dark); margin:4px 0;">${stats.maxDone}</div>
+      <div class="tiny">${stats.bestMsg}</div>
+    </div>
+    <div class="analysis-box">
+      <strong>Día(s) con menos actividad</strong>
+      <div style="font-size:24px; font-weight:bold; color:var(--muted); margin:4px 0;">${stats.minDone}</div>
+      <div class="tiny">${stats.lowMsg}</div>
+    </div>
+    <div class="analysis-box">
+      <strong>Casillas completadas</strong>
+      <div style="font-size:24px; font-weight:bold; color:var(--pink-dark); margin:4px 0;">${stats.completedTasks}</div>
+      <div class="tiny">De ${stats.totalTasks} casillas disponibles</div>
+    </div>
+    <div class="analysis-box">
+      <strong>Casillas pendientes</strong>
+      <div style="font-size:24px; font-weight:bold; color:var(--danger); margin:4px 0;">${stats.pendingTasks}</div>
+      <div class="tiny">Casillas diarias sin completar</div>
+    </div>
+  `;
+}
+
+/* =====================================================
+   1. HOME
+===================================================== */
+function getMonthVitalAvg(m) {
+  const { energia = 5, emocion = 5, bienestar = 5 } = m.metrics || {};
+  return (Number(energia) + Number(emocion) + Number(bienestar)) / 3;
+}
+
+function getMonthHabitPct(mIdx) {
+  const m = state.months[mIdx];
+  const validHabits = m.habits.map((h, idx) => ({ name: h.trim(), idx })).filter(h => h.name.length > 0);
+  if (!validHabits.length) return 0;
+
+  const daysInMonth = new Date(currentYear, mIdx + 1, 0).getDate();
+  let done = 0, total = validHabits.length * daysInMonth;
+
+  validHabits.forEach(h => {
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (m.checks[`${h.idx}-${d}`]) done++;
+    }
+  });
+  return total ? Math.round((done / total) * 100) : 0;
+}
+
+function buildSvgLineChart(values, maxVal, yTicks) {
+  const xs = [42, 100, 158, 216, 274, 332, 390, 448, 506, 564, 622, 680];
+  const topY = 20, botY = 235, height = botY - topY;
+
+  const points = values.map((v, i) => {
+    const ratio = Math.max(0, Math.min(1, v / maxVal));
+    const y = botY - ratio * height;
+    return { x: xs[i], y: Number(y.toFixed(2)), label: MONTHS_SHORT[i] };
+  });
+
+  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+  const areaPath = `${linePath} L ${xs[xs.length - 1]} ${botY} L ${xs[0]} ${botY} Z`;
+
+  const gridLines = yTicks.map(tick => {
+    const y = (botY - (tick / maxVal) * height).toFixed(2);
+    return `<line x1="42" y1="${y}" x2="680" y2="${y}" class="chart-grid"></line><text x="34" y="${Number(y) + 4}" text-anchor="end" class="chart-label">${tick}</text>`;
+  }).join("");
+
+  const dots = points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" class="chart-dot"></circle><text x="${p.x}" y="260" text-anchor="middle" class="chart-label">${p.label}</text>`).join("");
+
+  return `<svg viewBox="0 0 700 270" preserveAspectRatio="none"><defs><linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#efabc0"></stop><stop offset="100%" stop-color="#efabc0" stop-opacity="0"></stop></linearGradient></defs>${gridLines}<path d="${areaPath}" class="chart-area"></path><path d="${linePath}" class="chart-line"></path>${dots}</svg>`;
+}
+
+function renderHome() {
+  const vitalAvgs = [];
+  const habitPcts = [];
+  let totalGoals = 0, doneGoals = 0, bestMonthIdx = 0, bestMonthScore = -1;
+
+  for (let i = 0; i < 12; i++) {
+    const m = state.months[i];
+    const avg = getMonthVitalAvg(m);
+    vitalAvgs.push(avg);
+    if (avg > bestMonthScore) { bestMonthScore = avg; bestMonthIdx = i; }
+    habitPcts.push(getMonthHabitPct(i));
+    totalGoals += m.goals.length;
+    doneGoals += m.goals.filter(g => g.done).length;
+  }
+
+  const yearVitalAvg = (vitalAvgs.reduce((a, b) => a + b, 0) / 12).toFixed(1);
+  const goalsPct = totalGoals ? Math.round((doneGoals / totalGoals) * 100) : 0;
+  const activeHabitMonths = habitPcts.filter(p => p > 0);
+  const avgHabitConsistency = activeHabitMonths.length ? Math.round(activeHabitMonths.reduce((a, b) => a + b, 0) / activeHabitMonths.length) : 0;
+
+  document.getElementById("homeMetrics").innerHTML = `
+    <div class="card"><div class="tiny">Promedio vital (${currentYear})</div><strong style="font-size:28px">${yearVitalAvg}/10</strong><div class="tiny">energía · emoción · bienestar</div></div>
+    <div class="card"><div class="tiny">Mejor mes</div><strong style="font-size:24px">${MONTHS_FULL[bestMonthIdx]}</strong><div class="tiny">${bestMonthScore.toFixed(1)}/10 promedio vital</div></div>
+    <div class="card"><div class="tiny">Metas completadas</div><strong style="font-size:28px">${goalsPct}%</strong><div class="tiny">${doneGoals}/${totalGoals} metas anuales</div></div>
+    <div class="card"><div class="tiny">Constancia promedio</div><strong style="font-size:28px">${avgHabitConsistency}%</strong><div class="tiny">hábitos registrados</div></div>
+  `;
+
+  // Análisis semanal en Home
+  const w = ensureWeek(currentWeekKey);
+  const weekStats = computeWeekAnalytics(currentWeekKey);
+  document.getElementById("homeWeekSubtitle").textContent = `Semana: ${formatWeekLabel(currentWeekKey)}${w.label ? " · " + w.label : ""}`;
+  document.getElementById("homeWeekAnalyticsCards").innerHTML = renderWeekAnalyticsCardsHTML(weekStats);
+
+  const maxBarRef = Math.max(1, ...weekStats.counts.map(c => c.total), ...weekStats.counts.map(c => c.done));
+  document.getElementById("homeWeekDayBars").innerHTML = weekStats.counts.map(c => {
+    const pct = Math.round((c.done / maxBarRef) * 100);
+    return `
+      <div class="dab-col" title="${c.full}: ${c.done}/${c.total} completadas">
+        <div class="dab-count">${c.done}/${c.total}</div>
+        <div class="dab-bar-bg"><div class="dab-bar-fill" style="height:${pct}%"></div></div>
+        <div class="dab-day">${c.short}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("annualLineChart").innerHTML = buildSvgLineChart(vitalAvgs, 10, [0, 3, 5, 8, 10]);
+  document.getElementById("habitLineChart").innerHTML = buildSvgLineChart(habitPcts, 100, [0, 25, 50, 75, 100]);
+
+  document.getElementById("annualBars").innerHTML = MONTHS_SHORT.map((name, i) => `
+    <div class="barrow"><b>${name}</b><div class="bar"><i style="width:${(vitalAvgs[i] / 10) * 100}%"></i></div><b>${vitalAvgs[i].toFixed(1)}</b></div>
+  `).join("");
+
+  const bestHabitIdx = habitPcts.indexOf(Math.max(...habitPcts));
+  document.getElementById("homePatterns").innerHTML = `
+    <div class="analysis-box"><strong>✦ Mes con mayor constancia</strong><ul class="analysis-list"><li><b>${MONTHS_FULL[bestHabitIdx]}</b> lidera tus hábitos con <b>${habitPcts[bestHabitIdx]}%</b> de cumplimiento.</li><li>Llevas <b>${doneGoals}</b> metas mensuales cumplidas en ${currentYear}.</li></ul></div>
+    <div class="analysis-box"><strong>✦ Ritmo de ejecución semanal</strong><ul class="analysis-list"><li>Semana activa: <b>${formatWeekLabel(currentWeekKey)}</b>.</li><li>Efectividad semanal: <b>${weekStats.completedTasks}/${weekStats.totalTasks}</b> tareas completadas.</li></ul></div>
+  `;
+}
+
+document.getElementById("homeMonthBtn").addEventListener("click", () => switchView("mes"));
+document.getElementById("homeGoWeekBtn").addEventListener("click", () => switchView("semanal"));
+document.getElementById("homeExportBtn").addEventListener("click", exportCurrentYearJSON);
+
+/* =====================================================
+   2. MI MES
+===================================================== */
+function renderMonthTabs(containerId, activeIdx, onSelect) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = MONTHS_SHORT.map((m, idx) => `<button class="${idx === activeIdx ? "active" : ""}" data-m="${idx}">${m}</button>`).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => onSelect(Number(btn.dataset.m)));
+  });
+}
+
+function renderMonth() {
+  const m = state.months[currentMonth];
+  document.getElementById("monthHeroTitle").textContent = `${MONTHS_FULL[currentMonth]} ${currentYear}`;
+  renderMonthTabs("monthTabs", currentMonth, idx => { currentMonth = idx; renderMonth(); });
+
+  const mantraInput = document.getElementById("monthMantra");
+  const wordInput = document.getElementById("monthWord");
+  const quoteEl = document.getElementById("monthQuotePreview");
+  const rememberInput = document.getElementById("monthRemember");
+  const reflectionInput = document.getElementById("monthReflection");
+
+  mantraInput.value = m.mantra || "";
+  wordInput.value = m.word || "";
+  quoteEl.textContent = m.mantra ? `“${m.mantra}”` : "“Escribe tu mantra del mes...”";
+  rememberInput.value = m.remember || "";
+  reflectionInput.value = m.reflection || "";
+
+  mantraInput.oninput = () => { m.mantra = mantraInput.value; quoteEl.textContent = m.mantra ? `“${m.mantra}”` : "“...”"; saveState(true); };
+  wordInput.oninput = () => { m.word = wordInput.value; saveState(true); };
+  rememberInput.oninput = () => { m.remember = rememberInput.value; saveState(true); };
+  reflectionInput.oninput = () => { m.reflection = reflectionInput.value; saveState(true); };
+
+  ["energia", "emocion", "bienestar"].forEach(k => {
+    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+    const slider = document.getElementById("metric" + cap);
+    const valEl = document.getElementById("val" + cap);
+    slider.value = m.metrics[k] ?? 5;
+    valEl.textContent = slider.value;
+    slider.oninput = () => {
+      m.metrics[k] = Number(slider.value);
+      valEl.textContent = slider.value;
+      saveState(true);
+    };
+  });
+
+  const doneCount = m.goals.filter(g => g.done).length;
+  document.getElementById("monthGoalsCounter").textContent = `${doneCount} de ${m.goals.length} completadas`;
+
+  const listEl = document.getElementById("monthlyGoalsList");
+  listEl.innerHTML = m.goals.map((g, i) => `
+    <div class="goal-item">
+      <button class="goal-check ${g.done ? "done" : ""}" data-idx="${i}">${g.done ? "✓" : ""}</button>
+      <input type="text" class="goal-text ${g.done ? "done" : ""}" data-idx="${i}" value="${escapeHtml(g.text)}">
+      <button class="delete-goal" data-idx="${i}">×</button>
+    </div>
+  `).join("");
+
+  listEl.querySelectorAll(".goal-check").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.idx);
+      m.goals[i].done = !m.goals[i].done;
+      saveState();
+      renderMonth();
+    });
+  });
+
+  listEl.querySelectorAll(".goal-text").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.idx);
+      m.goals[i].text = inp.value;
+      saveState(true);
+    });
+  });
+
+  listEl.querySelectorAll(".delete-goal").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.idx);
+      m.goals.splice(i, 1);
+      saveState();
+      renderMonth();
+    });
+  });
+}
+
+document.getElementById("addMonthGoalBtn").addEventListener("click", () => {
+  state.months[currentMonth].goals.push({ text: "Nueva meta mensual", done: false });
+  saveState();
+  renderMonth();
+});
+
+document.getElementById("goHabitsBtn").addEventListener("click", () => switchView("habitos"));
+
+/* =====================================================
+   3. HÁBITOS
+===================================================== */
+function renderHabits() {
+  const m = state.months[currentMonth];
+  document.getElementById("habitHeroTitle").textContent = `Hábitos de ${MONTHS_FULL[currentMonth]}`;
+  renderMonthTabs("habitMonthTabs", currentMonth, idx => { currentMonth = idx; renderHabits(); });
+
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const pct = getMonthHabitPct(currentMonth);
+  document.getElementById("habitStatsText").textContent = `${pct}% de cumplimiento general en ${MONTHS_FULL[currentMonth]} ${currentYear}`;
+
+  let headerDays = "";
+  for (let d = 1; d <= daysInMonth; d++) { headerDays += `<th>${d}</th>`; }
+
+  const rows = m.habits.map((hName, hIdx) => {
+    let doneDays = 0, cells = "";
+    for (let d = 1; d <= daysInMonth; d++) {
+      const checked = !!m.checks[`${hIdx}-${d}`];
+      if (checked) doneDays++;
+      cells += `<td><button class="habit-cell ${checked ? "done" : ""}" data-h="${hIdx}" data-d="${d}">${checked ? "✓" : ""}</button></td>`;
+    }
+    return `
+      <tr>
+        <td>
+          <div class="habit-actions">
+            <input type="text" class="input habit-name" data-h="${hIdx}" value="${escapeHtml(hName)}" placeholder="Nombre del hábito" style="padding:5px 8px;font-size:11px">
+            <button class="delete-goal" data-del-h="${hIdx}">×</button>
+          </div>
+        </td>
+        ${cells}
+        <td class="habit-summary">${doneDays}/${daysInMonth}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const wrap = document.getElementById("habitTableWrap");
+  wrap.innerHTML = `
+    <table class="habit-table">
+      <thead><tr><th>Hábito</th>${headerDays}<th>Total</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="${daysInMonth + 2}" style="padding:20px;text-align:center;color:var(--muted)">No hay hábitos aún. Pulsa "+ Nuevo hábito".</td></tr>`}</tbody>
+    </table>
+  `;
+
+  wrap.querySelectorAll(".habit-cell").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = `${btn.dataset.h}-${btn.dataset.d}`;
+      m.checks[key] = !m.checks[key];
+      saveState(true);
+      renderHabits();
+    });
+  });
+
+  wrap.querySelectorAll(".habit-name").forEach(inp => {
+    inp.addEventListener("input", () => {
+      m.habits[Number(inp.dataset.h)] = inp.value;
+      saveState(true);
+    });
+  });
+
+  wrap.querySelectorAll("[data-del-h]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      m.habits.splice(Number(btn.dataset.delH), 1);
+      saveState();
+      renderHabits();
+    });
+  });
+}
+
+document.getElementById("addHabitBtn").addEventListener("click", () => {
+  state.months[currentMonth].habits.push("Nuevo hábito");
+  saveState();
+  renderHabits();
+});
+
+/* =====================================================
+   4. SEMANA
+===================================================== */
+function updateWeekGoalsProgress(w) {
+  const total = w.goals.length;
+  const done = w.goals.filter(g => g.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("weekGoalsPctText").textContent = `${pct}% (${done}/${total})`;
+  document.getElementById("weekGoalsProgressBar").style.width = `${pct}%`;
+}
+
+function renderWeek() {
+  const w = ensureWeek(currentWeekKey);
+  document.getElementById("weekRangeTitle").textContent = formatWeekLabel(currentWeekKey);
+  document.getElementById("weekRangeHeaderLbl").textContent = formatWeekLabel(currentWeekKey);
+
+  const labelInp = document.getElementById("weekLabel");
+  const focusInp = document.getElementById("weekFocus");
+  const intentInp = document.getElementById("weekIntent");
+  const reviewInp = document.getElementById("weekReviewNote");
+
+  labelInp.value = w.label || "";
+  focusInp.value = w.focus || "";
+  intentInp.value = w.intent || "";
+  reviewInp.value = w.review || "";
+
+  labelInp.oninput = () => { w.label = labelInp.value; saveState(true); };
+  focusInp.oninput = () => { w.focus = focusInp.value; saveState(true); };
+  intentInp.oninput = () => { w.intent = intentInp.value; saveState(true); };
+  reviewInp.oninput = () => { w.review = reviewInp.value; saveState(true); };
+
+  // Metas de la semana en formato Checklist
+  const goalsEl = document.getElementById("weekGoalsList");
+  goalsEl.innerHTML = w.goals.map((g, idx) => `
+    <div class="week-goal">
+      <div class="week-goal-title">
+        <button type="button" class="week-goal-check ${g.done ? "done" : ""}" data-wg-check="${idx}">${g.done ? "✓" : ""}</button>
+        <input type="text" class="${g.done ? "done" : ""}" data-wg-text="${idx}" value="${escapeHtml(g.text)}" placeholder="Meta de la semana...">
+      </div>
+      <button type="button" class="delete-goal" data-wg-del="${idx}">×</button>
+    </div>
+  `).join("");
+
+  updateWeekGoalsProgress(w);
+
+  goalsEl.querySelectorAll("[data-wg-check]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.wgCheck);
+      w.goals[i].done = !w.goals[i].done;
+      saveState();
+      renderWeek();
+    });
+  });
+
+  goalsEl.querySelectorAll("[data-wg-text]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.wgText);
+      w.goals[i].text = inp.value;
+      saveState(true);
+    });
+  });
+
+  goalsEl.querySelectorAll("[data-wg-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      w.goals.splice(Number(btn.dataset.wgDel), 1);
+      saveState();
+      renderWeek();
+    });
+  });
+
+  // Calendario semanal
+  const todayIso = toISODate(new Date());
+  const calEl = document.getElementById("weekCalendarGrid");
+  let calHTML = "";
+
+  for (let d = 0; d < 7; d++) {
+    const dateIso = addDaysISO(currentWeekKey, d);
+    const dObj = parseISODate(dateIso);
+    const isToday = dateIso === todayIso;
+    const tasks = w.days[String(d)] || [];
+
+    const tasksHTML = tasks.map((t, tIdx) => `
+      <div class="day-task ${t.done ? "done" : ""}">
+        <input type="checkbox" ${t.done ? "checked" : ""} data-day="${d}" data-tidx="${tIdx}">
+        <span>${escapeHtml(t.text)}</span>
+        <button type="button" class="del-day-task" data-del-day="${d}" data-del-tidx="${tIdx}">×</button>
+      </div>
+    `).join("");
+
+    calHTML += `
+      <div class="calendar-day ${isToday ? "today" : ""}">
+        <div class="day-title"><span>${DAYS_SHORT[d]}</span><span style="font-size:10px;color:var(--muted)">${tasks.filter(x => x.done).length}/${tasks.length}</span></div>
+        <div class="day-date">${dObj.getDate()} ${MONTHS_SHORT[dObj.getMonth()]}</div>
+        <div>${tasksHTML}</div>
+        <button type="button" class="add-day-task" data-add-day="${d}">+ Tarea</button>
+      </div>
+    `;
+  }
+
+  calEl.innerHTML = calHTML;
+
+  // Analítica de semana
+  const stats = computeWeekAnalytics(currentWeekKey);
+  document.getElementById("weekCalSummaryBadge").textContent = `${stats.completedTasks}/${stats.totalTasks} tareas diarias completadas`;
+  document.getElementById("weekInsightHeadline").textContent = stats.bestMsg;
+  document.getElementById("weekViewAnalyticsCards").innerHTML = renderWeekAnalyticsCardsHTML(stats);
+
+  calEl.querySelectorAll("input[type='checkbox']").forEach(chk => {
+    chk.addEventListener("change", () => {
+      w.days[chk.dataset.day][Number(chk.dataset.tidx)].done = chk.checked;
+      saveState(true);
+      renderWeek();
+    });
+  });
+
+  calEl.querySelectorAll("[data-del-day]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      w.days[btn.dataset.delDay].splice(Number(btn.dataset.delTidx), 1);
+      saveState();
+      renderWeek();
+    });
+  });
+
+  calEl.querySelectorAll("[data-add-day]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const d = btn.dataset.addDay;
+      const txt = prompt(`Nueva tarea para ${DAYS_FULL[Number(d)]}:`);
+      if (txt && txt.trim()) {
+        w.days[d].push({ text: txt.trim(), done: false });
+        saveState();
+        renderWeek();
+      }
+    });
+  });
+}
+
+document.getElementById("addWeekGoalBtn").addEventListener("click", () => {
+  ensureWeek(currentWeekKey).goals.push({ text: "Nueva meta semanal", done: false, days: [] });
+  saveState();
+  renderWeek();
+});
+
+document.getElementById("prevWeekBtn").addEventListener("click", () => { currentWeekKey = addDaysISO(currentWeekKey, -7); renderWeek(); });
+document.getElementById("nextWeekBtn").addEventListener("click", () => { currentWeekKey = addDaysISO(currentWeekKey, 7); renderWeek(); });
+document.getElementById("todayWeekBtn").addEventListener("click", () => { currentWeekKey = getMondayISO(new Date()); renderWeek(); });
+
+/* =====================================================
+   5. HABILIDADES
+===================================================== */
+function renderSkills() {
+  const gridEl = document.getElementById("skillsGrid");
+  gridEl.innerHTML = state.skills.map((sk, idx) => {
+    const sel = sk.selectedMonths || [];
+    const scores = sel.map(m => (sk.monthData && sk.monthData[m] ? sk.monthData[m].score : 5));
+    const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "5.0";
+    const cycleLabel = sel.length ? sel.slice().sort((a,b)=>a-b).map(m => MONTHS_SHORT[m]).join(" · ") : "Sin meses";
+    return `
+      <button type="button" class="skill ${idx === currentSkillIdx ? "current" : ""}" data-sidx="${idx}">
+        <div><span class="dot"></span><strong>${escapeHtml(sk.name)}</strong></div>
+        <div class="skill-cycle">Meses: ${cycleLabel} · Promedio ${avg}/10</div>
+      </button>
+    `;
+  }).join("");
+
+  gridEl.querySelectorAll(".skill").forEach(btn => {
+    btn.addEventListener("click", () => { currentSkillIdx = Number(btn.dataset.sidx); renderSkills(); });
+  });
+
+  const sk = state.skills[currentSkillIdx];
+  if (!sk.selectedMonths) sk.selectedMonths = [];
+  if (!sk.monthData) sk.monthData = {};
+
+  document.getElementById("skillDetailTitle").textContent = sk.name;
+  const scores = sk.selectedMonths.map(m => (sk.monthData[m] ? sk.monthData[m].score : 5));
+  const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
+  document.getElementById("skillAvgBadge").textContent = `Promedio: ${avg}/10`;
+
+  // Selector interactivo de meses
+  const selectorEl = document.getElementById("skillMonthSelector");
+  selectorEl.innerHTML = MONTHS_SHORT.map((mName, mIdx) => {
+    const isSelected = sk.selectedMonths.includes(mIdx);
+    return `<button type="button" class="skill-pill ${isSelected ? "selected" : ""}" data-sm="${mIdx}">${isSelected ? "✓ " : ""}${mName}</button>`;
+  }).join("");
+
+  selectorEl.querySelectorAll(".skill-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mIdx = Number(btn.dataset.sm);
+      const pos = sk.selectedMonths.indexOf(mIdx);
+      if (pos >= 0) { sk.selectedMonths.splice(pos, 1); }
+      else {
+        sk.selectedMonths.push(mIdx);
+        sk.selectedMonths.sort((a,b)=>a-b);
+        if (!sk.monthData[mIdx]) sk.monthData[mIdx] = { score: 5, reflection: "" };
+      }
+      saveState();
+      renderSkills();
+    });
+  });
+
+  const containerEl = document.getElementById("skillMonthsContainer");
+  if (sk.selectedMonths.length === 0) {
+    containerEl.innerHTML = `<div class="tiny" style="padding:12px">Selecciona al menos un mes arriba para esta habilidad.</div>`;
+  } else {
+    containerEl.innerHTML = sk.selectedMonths.slice().sort((a,b)=>a-b).map(mIdx => {
+      if (!sk.monthData[mIdx]) sk.monthData[mIdx] = { score: 5, reflection: "" };
+      const md = sk.monthData[mIdx];
+      return `
+        <div class="skill-month">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${MONTHS_FULL[mIdx]} ${currentYear}</strong>
+            <span class="tag" id="skTag-${mIdx}">Nivel ${md.score}/10</span>
+          </div>
+          <div class="skill-score-card" style="grid-template-columns:80px 1fr 35px">
+            <span class="tiny">Dominio</span>
+            <input type="range" min="1" max="10" value="${md.score}" data-sk-range="${mIdx}">
+            <strong id="skVal-${mIdx}">${md.score}</strong>
+          </div>
+          <textarea class="input" data-sk-ref="${mIdx}" style="min-height:70px" placeholder="Avances en ${MONTHS_FULL[mIdx]}...">${escapeHtml(md.reflection || "")}</textarea>
+        </div>
+      `;
+    }).join("");
+
+    containerEl.querySelectorAll("[data-sk-range]").forEach(rng => {
+      rng.addEventListener("input", () => {
+        const mIdx = Number(rng.dataset.skRange);
+        const val = Number(rng.value);
+        sk.monthData[mIdx].score = val;
+        document.getElementById(`skVal-${mIdx}`).textContent = val;
+        document.getElementById(`skTag-${mIdx}`).textContent = `Nivel ${val}/10`;
+        saveState(true);
+      });
+    });
+
+    containerEl.querySelectorAll("[data-sk-ref]").forEach(txt => {
+      txt.addEventListener("input", () => {
+        sk.monthData[Number(txt.dataset.skRef)].reflection = txt.value;
+        saveState(true);
+      });
+    });
+  }
+
+  const genNote = document.getElementById("skillGeneralNote");
+  genNote.value = sk.reflection || "";
+  genNote.oninput = () => { sk.reflection = genNote.value; saveState(true); };
+}
+
+/* =====================================================
+   6. REVISIONES
+===================================================== */
+function setReviewSavedIndicator(saved) {
+  const el = document.getElementById("reviewSaveStatus");
+  if (el) el.textContent = saved ? "✓ Guardado automáticamente" : "Guardando...";
+}
+
+function renderReviews() {
+  if (!state.reviews) state.reviews = { monthly: {}, weekly: {}, quarterly: {}, annual: "" };
+  if (!state.reviews.weekly) state.reviews.weekly = {};
+  if (!state.reviews.monthly) state.reviews.monthly = {};
+  if (!state.reviews.quarterly) state.reviews.quarterly = {};
+
+  document.querySelectorAll("#reviewTabs button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.rtab === currentReviewTab);
+    btn.onclick = () => { currentReviewTab = btn.dataset.rtab; renderReviews(); };
+  });
+
+  document.querySelectorAll(".review-pane").forEach(p => p.classList.remove("active"));
+  const activePane = document.getElementById("rev-" + currentReviewTab);
+  if (activePane) activePane.classList.add("active");
+
+  // Semanal
+  const allWeekKeys = Array.from(new Set([...Object.keys(state.weeks), ...Object.keys(state.reviews.weekly), currentWeekKey])).sort();
+  const wkSelect = document.getElementById("revWeekSelect");
+  wkSelect.innerHTML = allWeekKeys.map(wk => {
+    const lbl = state.weeks[wk] && state.weeks[wk].label ? ` · ${state.weeks[wk].label}` : "";
+    return `<option value="${wk}">${formatWeekLabel(wk)}${lbl}</option>`;
+  }).join("");
+
+  if (!wkSelect.dataset.selected || !allWeekKeys.includes(wkSelect.dataset.selected)) {
+    wkSelect.dataset.selected = currentWeekKey;
+  }
+  wkSelect.value = wkSelect.dataset.selected;
+
+  const wkText = document.getElementById("revWeeklyText");
+  const loadWeeklyRev = () => {
+    const sel = wkSelect.value;
+    wkSelect.dataset.selected = sel;
+    document.getElementById("revWeeklyTitle").textContent = `Semana (${formatWeekLabel(sel)})`;
+    wkText.value = state.reviews.weekly[sel] || "";
+  };
+  loadWeeklyRev();
+
+  wkSelect.onchange = loadWeeklyRev;
+  wkText.oninput = () => {
+    state.reviews.weekly[wkSelect.value] = wkText.value;
+    saveState(true);
+    setReviewSavedIndicator(true);
+  };
+
+  // Mensual
+  const mSelect = document.getElementById("revMonthSelect");
+  mSelect.innerHTML = MONTHS_FULL.map((name, i) => `<option value="${i}">${name} ${currentYear}</option>`).join("");
+  if (!mSelect.dataset.selected) mSelect.dataset.selected = String(currentMonth);
+  mSelect.value = mSelect.dataset.selected;
+
+  const mText = document.getElementById("revMonthlyText");
+  const loadMonthlyRev = () => {
+    const mIdx = mSelect.value;
+    mSelect.dataset.selected = mIdx;
+    document.getElementById("revMonthlyTitle").textContent = `${MONTHS_FULL[Number(mIdx)]} ${currentYear}`;
+    mText.value = state.reviews.monthly[mIdx] || "";
+  };
+  loadMonthlyRev();
+
+  mSelect.onchange = loadMonthlyRev;
+  mText.oninput = () => {
+    state.reviews.monthly[mSelect.value] = mText.value;
+    saveState(true);
+    setReviewSavedIndicator(true);
+  };
+
+  // Trimestral
+  const qSelect = document.getElementById("revQuarterSelect");
+  const qText = document.getElementById("revQuarterlyText");
+  const loadQuarterRev = () => { qText.value = state.reviews.quarterly[qSelect.value] || ""; };
+  loadQuarterRev();
+  qSelect.onchange = loadQuarterRev;
+  qText.oninput = () => {
+    state.reviews.quarterly[qSelect.value] = qText.value;
+    saveState(true);
+    setReviewSavedIndicator(true);
+  };
+
+  // Anual
+  document.getElementById("revAnnualTitle").textContent = `Balance del año ${currentYear}`;
+  const aText = document.getElementById("revAnnualText");
+  aText.value = state.reviews.annual || "";
+  aText.oninput = () => {
+    state.reviews.annual = aText.value;
+    saveState(true);
+    setReviewSavedIndicator(true);
+  };
+}
+
+document.getElementById("saveReviewNowBtn").addEventListener("click", () => {
+  saveState(false);
+  setReviewSavedIndicator(true);
+});
+
+/* =====================================================
+   7. EXPORTAR / IMPORTAR
+===================================================== */
+function exportCurrentYearJSON() {
+  const payload = JSON.stringify(state, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `mi-vida-${currentYear}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Respaldo mi-vida-${currentYear}.json descargado`);
+}
+
+document.getElementById("exportJsonBtn").addEventListener("click", exportCurrentYearJSON);
+document.getElementById("importJsonBtn").addEventListener("click", () => {
+  const fileInput = document.getElementById("importJsonInput");
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) { alert("Selecciona un archivo .json primero"); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const yr = parsed.year && YEARS_RANGE.includes(Number(parsed.year)) ? Number(parsed.year) : currentYear;
+      currentYear = yr;
+      state = normalizeState(parsed, yr);
+      saveState(false);
+      renderAll();
+      showToast("Datos importados con éxito");
+    } catch (err) {
+      alert("El archivo JSON no tiene un formato válido.");
+    }
+  };
+  reader.readAsText(file);
+});
+
+/* =====================================================
+   INICIALIZACIÓN
+===================================================== */
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderAll() {
+  renderHome();
+  renderMonth();
+  renderHabits();
+  renderWeek();
+  renderSkills();
+  renderReviews();
+}
+
+initYearSelectors();
+loadYear(2026);
+</script>
+
+</body>
+</html>
